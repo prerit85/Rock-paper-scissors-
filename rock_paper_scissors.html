@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Rock Paper Scissors</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet"/>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: #f0f4ff;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .game-wrap {
+      background: #ffffff;
+      border-radius: 24px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.10);
+      padding: 2rem 1.5rem 2.5rem;
+      text-align: center;
+      max-width: 500px;
+      width: 100%;
+    }
+
+    .game-title {
+      font-family: 'Fredoka One', cursive;
+      font-size: 36px;
+      color: #2d2d2d;
+      letter-spacing: 1px;
+      margin-bottom: 4px;
+    }
+
+    .game-sub {
+      font-size: 15px;
+      color: #888;
+      margin-bottom: 1.75rem;
+      font-weight: 700;
+    }
+
+    .scoreboard {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 1.75rem;
+    }
+
+    .score-card {
+      background: #f7f8fa;
+      border: 1px solid #e8e8e8;
+      border-radius: 16px;
+      padding: 0.75rem 1.5rem;
+      min-width: 110px;
+    }
+
+    .score-label {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: #aaa;
+      margin-bottom: 2px;
+    }
+
+    .score-num {
+      font-family: 'Fredoka One', cursive;
+      font-size: 36px;
+      line-height: 1;
+      color: #2d2d2d;
+    }
+
+    .score-card.you .score-num { color: #1D9E75; }
+    .score-card.cpu .score-num { color: #D85A30; }
+
+    .arena {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+      min-height: 130px;
+    }
+
+    .side {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .side-label {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: #aaa;
+    }
+
+    .choice-display {
+      width: 90px;
+      height: 90px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 46px;
+      background: #f7f8fa;
+      border: 2px solid #e8e8e8;
+      transition: transform 0.3s ease, border-color 0.3s ease;
+    }
+
+    .choice-display.win  { border-color: #1D9E75; box-shadow: 0 0 0 4px rgba(29,158,117,0.15); }
+    .choice-display.lose { border-color: #D85A30; box-shadow: 0 0 0 4px rgba(216,90,48,0.15); }
+    .choice-display.draw { border-color: #BA7517; box-shadow: 0 0 0 4px rgba(186,117,23,0.15); }
+
+    .vs-badge {
+      font-family: 'Fredoka One', cursive;
+      font-size: 22px;
+      color: #ccc;
+      flex-shrink: 0;
+    }
+
+    .result-banner {
+      font-family: 'Fredoka One', cursive;
+      font-size: 28px;
+      min-height: 38px;
+      margin-bottom: 1.25rem;
+      transition: all 0.3s ease;
+    }
+
+    .result-banner.win  { color: #1D9E75; }
+    .result-banner.lose { color: #D85A30; }
+    .result-banner.draw { color: #BA7517; }
+    .result-banner.idle { color: #bbb; font-size: 16px; font-family: 'Nunito', sans-serif; font-weight: 700; }
+
+    .choices {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      margin-bottom: 1.5rem;
+    }
+
+    .choice-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      background: #ffffff;
+      border: 2px solid #e8e8e8;
+      border-radius: 16px;
+      padding: 14px 18px;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+      font-family: 'Nunito', sans-serif;
+      font-size: 13px;
+      font-weight: 800;
+      color: #2d2d2d;
+      min-width: 90px;
+    }
+
+    .choice-btn:hover {
+      transform: translateY(-5px) scale(1.06);
+      border-color: #b0b8ff;
+      background: #f5f6ff;
+      box-shadow: 0 6px 18px rgba(100,100,200,0.12);
+    }
+
+    .choice-btn:active { transform: scale(0.95); }
+
+    .choice-btn .emoji {
+      font-size: 40px;
+      line-height: 1;
+    }
+
+    .reset-btn {
+      background: transparent;
+      border: 2px solid #e8e8e8;
+      border-radius: 10px;
+      padding: 8px 24px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 13px;
+      font-weight: 800;
+      color: #aaa;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      letter-spacing: 0.5px;
+    }
+
+    .reset-btn:hover {
+      background: #f7f8fa;
+      color: #555;
+      border-color: #ccc;
+    }
+
+    .bounce {
+      animation: bounce 0.4s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+    }
+
+    @keyframes bounce {
+      0%   { transform: scale(1); }
+      30%  { transform: scale(1.3); }
+      60%  { transform: scale(0.9); }
+      100% { transform: scale(1); }
+    }
+  </style>
+</head>
+<body>
+  <div class="game-wrap">
+    <div class="game-title">Rock Paper Scissors</div>
+    <div class="game-sub">Can you beat the computer? 🎮</div>
+
+    <div class="scoreboard">
+      <div class="score-card you">
+        <div class="score-label">You</div>
+        <div class="score-num" id="score-you">0</div>
+      </div>
+      <div class="score-card">
+        <div class="score-label">Ties</div>
+        <div class="score-num" id="score-tie" style="color:#ccc">0</div>
+      </div>
+      <div class="score-card cpu">
+        <div class="score-label">Computer</div>
+        <div class="score-num" id="score-cpu">0</div>
+      </div>
+    </div>
+
+    <div class="arena">
+      <div class="side">
+        <div class="side-label">You</div>
+        <div class="choice-display" id="player-display">❓</div>
+      </div>
+      <div class="vs-badge">VS</div>
+      <div class="side">
+        <div class="side-label">Computer</div>
+        <div class="choice-display" id="cpu-display">❓</div>
+      </div>
+    </div>
+
+    <div class="result-banner idle" id="result-banner">Pick your move below!</div>
+
+    <div class="choices">
+      <button class="choice-btn" onclick="play('rock')">
+        <span class="emoji">🪨</span>
+        Rock
+      </button>
+      <button class="choice-btn" onclick="play('paper')">
+        <span class="emoji">📄</span>
+        Paper
+      </button>
+      <button class="choice-btn" onclick="play('scissors')">
+        <span class="emoji">✂️</span>
+        Scissors
+      </button>
+    </div>
+
+    <button class="reset-btn" onclick="resetGame()">Reset Scores</button>
+  </div>
+
+  <script>
+    const choices  = ['rock', 'paper', 'scissors'];
+    const emoji    = { rock: '🪨', paper: '📄', scissors: '✂️' };
+    const beats    = { rock: 'scissors', scissors: 'paper', paper: 'rock' };
+    const winMsgs  = ['You Win! 🎉', 'Awesome! 🌟', 'Way to go! 🏆', 'Incredible! ⭐', 'You rock! 💪'];
+    const loseMsgs = ['Computer wins! 🤖', 'Try again! 😅', 'So close! 😬', 'The computer got lucky! 💻'];
+    const drawMsgs = ["It's a tie! 🤝", "Same! Try again! 🔄", "Tie game! 😄"];
+
+    let scores = { you: 0, cpu: 0, tie: 0 };
+
+    function play(playerChoice) {
+      const cpuChoice = choices[Math.floor(Math.random() * 3)];
+      const pDisp  = document.getElementById('player-display');
+      const cDisp  = document.getElementById('cpu-display');
+      const banner = document.getElementById('result-banner');
+
+      pDisp.textContent = emoji[playerChoice];
+      cDisp.textContent = emoji[cpuChoice];
+      pDisp.className = 'choice-display';
+      cDisp.className = 'choice-display';
+
+      let cls, msg;
+
+      if (playerChoice === cpuChoice) {
+        cls = 'draw';
+        msg = drawMsgs[Math.floor(Math.random() * drawMsgs.length)];
+        scores.tie++;
+        pDisp.classList.add('draw');
+        cDisp.classList.add('draw');
+      } else if (beats[playerChoice] === cpuChoice) {
+        cls = 'win';
+        msg = winMsgs[Math.floor(Math.random() * winMsgs.length)];
+        scores.you++;
+        pDisp.classList.add('win');
+        cDisp.classList.add('lose');
+        triggerBounce(pDisp);
+      } else {
+        cls = 'lose';
+        msg = loseMsgs[Math.floor(Math.random() * loseMsgs.length)];
+        scores.cpu++;
+        pDisp.classList.add('lose');
+        cDisp.classList.add('win');
+        triggerBounce(cDisp);
+      }
+
+      banner.className = 'result-banner ' + cls;
+      banner.textContent = msg;
+
+      document.getElementById('score-you').textContent = scores.you;
+      document.getElementById('score-cpu').textContent = scores.cpu;
+      document.getElementById('score-tie').textContent = scores.tie;
+    }
+
+    function triggerBounce(el) {
+      el.classList.remove('bounce');
+      void el.offsetWidth;
+      el.classList.add('bounce');
+    }
+
+    function resetGame() {
+      scores = { you: 0, cpu: 0, tie: 0 };
+      document.getElementById('score-you').textContent = '0';
+      document.getElementById('score-cpu').textContent = '0';
+      document.getElementById('score-tie').textContent = '0';
+      document.getElementById('player-display').textContent = '❓';
+      document.getElementById('cpu-display').textContent = '❓';
+      document.getElementById('player-display').className = 'choice-display';
+      document.getElementById('cpu-display').className = 'choice-display';
+      const banner = document.getElementById('result-banner');
+      banner.className = 'result-banner idle';
+      banner.textContent = 'Pick your move below!';
+    }
+  </script>
+</body>
+</html>
